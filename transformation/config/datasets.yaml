@@ -1,0 +1,28 @@
+# The datasets dbt writes into. Terraform provisions them (empty); dbt
+# owns every TABLE inside them -- same split of responsibility as v1, but
+# this time nothing is created by hand in the console.
+# Must stay in the same location as shop_landing, or dbt's joins fail.
+datasets:
+  - dataset_id: shop_curated
+    friendly_name: "Shop Curated Zone"
+    description: "Cleaned, typed product data. Managed by dbt (models/curated)."
+    location: europe-west9
+    labels:
+      env: capstone-v2
+      zone: curated
+
+  - dataset_id: shop_marts
+    friendly_name: "Shop Marts"
+    description: "Star schema (dim_* + fct_*) and analysis views. Managed by dbt (models/marts, models/analyses)."
+    location: europe-west9
+    labels:
+      env: capstone-v2
+      zone: marts
+
+  - dataset_id: shop_snapshots
+    friendly_name: "Shop Snapshots"
+    description: "SCD Type 2 history of product price/rating/reviews. Managed by dbt (snapshots/)."
+    location: europe-west9
+    labels:
+      env: capstone-v2
+      zone: snapshots

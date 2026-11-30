@@ -1,0 +1,121 @@
+# ===============================================================================================================
+# Grain: One row per unique product (source_url). 
+# ===============================================================================================================
+# Every collect run  reloads this table from scratch (WRITE_TRUNCATE, see main.py), so it's
+# always this run's full current snapshot, not an append log. 
+# The full history lives in GCS (one CSV per run). content_hash lets a re-crawl
+# skip the (paid, slower) Gemini extraction call entirely when a page
+# hasn't changed since the last run -- only last_seen_at moves.
+
+
+table_id: products
+description: >-
+  Products scraped from the webscraper.io test e-commerce shop
+  (computers + phones). One row per product page. Fields under "raw
+  scraped data" and "derived specs" are extracted by Gemini (see
+  collect/llm_extract.py) straight from each product page's HTML.
+
+
+partitioning:
+  type: DAY
+  field: scraped_at
+
+schema:
+  # ── Identity / bookkeeping ──────────────────────────────────────────────
+  - name: id
+    type: STRING
+    mode: REQUIRED
+    description: "UUID, primary key. Stable across re-crawls of the same source_url."
+    # The UUID is generated from the source_url, so it is stable across re-crawls of the same product page. 
+    # This allows us to track changes to the product over time, even if the page is re-crawled multiple times.
+
+
+  - name: source_url
+    type: STRING
+    mode: REQUIRED
+    description: "The product detail page URL -- the natural key."
+
+
+  - name: content_hash
+    type: STRING
+    mode: REQUIRED
+    description: "SHA-256 of the cleaned HTML. Unchanged hash = skip the Gemini call on the next crawl."
+    # The content_hash is computed from the cleaned HTML of the product page. If the hash is unchanged between crawls
+    # we can skip the Gemini extraction call, saving time and cost.
+
+  - name: scraped_at
+    type: TIMESTAMP
+    mode: REQUIRED
+    description: "When this product was FIRST scraped. Preserved across re-crawls."
+  - name: last_seen_at
+    type: TIMESTAMP
+    mode: REQUIRED
+    description: "When this product was last seen during a crawl. Updated every run."
+  - name: category
+    type: STRING
+    mode: REQUIRED
+    description: "Top-level category from the crawl path, e.g. 'Computers'. Not on the product page itself."
+  - name: subcategory
+    type: STRING
+    mode: REQUIRED
+    description: "Sub-category from the crawl path, e.g. 'Laptops'."
+
+  # ── Raw scraped data (extracted by Gemini, see llm_extract.py) ─────────
+  - name: title
+    type: STRING
+    mode: NULLABLE
+    description: "Product name as displayed, e.g. 'Packard 255 G2'."
+  - name: description
+    type: STRING
+    mode: NULLABLE
+    description: "Raw spec line as displayed, e.g. '15.6\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows 8.1'."
+  - name: price
+    type: STRING
+    mode: NULLABLE
+    description: "Price as displayed, e.g. '$416.99' -- not yet numeric, see curated."
+  - name: currency
+    type: STRING
+    mode: NULLABLE
+    description: "ISO currency code, e.g. 'USD'."
+  - name: review_count
+    type: INT64
+    mode: NULLABLE
+  - name: rating
+    type: INT64
+    mode: NULLABLE
+    description: "Star rating 0-5 (number of star icons on the page)."
+  - name: storage_options
+    type: JSON
+    mode: NULLABLE
+    description: "Array of selectable storage/HDD options shown as buttons, e.g. [\"128\",\"256\",\"512\"]."
+
+  # ── Derived specs (Gemini parses the free-text description) ─────────────
+  - name: brand
+    type: STRING
+    mode: NULLABLE
+    description: "Manufacturer, e.g. 'Asus', 'Lenovo', 'Apple'. Inferred from the title."
+  - name: screen_size_inches
+    type: FLOAT64
+    mode: NULLABLE
+  - name: cpu
+    type: STRING
+    mode: NULLABLE
+    description: "Processor as written, e.g. 'AMD E2-3800 1.3GHz'."
+  - name: ram_gb
+    type: INT64
+    mode: NULLABLE
+  - name: storage_gb
+    type: INT64
+    mode: NULLABLE
+    description: "Main storage size in GB (1TB = 1000)."
+  - name: storage_type
+    type: STRING
+    mode: NULLABLE
+    description: "HDD, SSD, eMMC, or unknown."
+  - name: operating_system
+    type: STRING
+    mode: NULLABLE
+    description: "e.g. 'Windows 10 Home', 'Android 5.0', 'No OS'."
+  - name: color
+    type: STRING
+    mode: NULLABLE

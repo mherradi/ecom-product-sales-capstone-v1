@@ -1,0 +1,11 @@
+# The landing bucket the scraper uploads its CSVs to, before BigQuery loads them. 
+# Read by both the Cloud Run function (collect/main.py) and Terraform (terraform/collect.tf) -- one file, one source of truth.
+# Prefixed with the project ID by both readers to stay globally unique.
+
+
+bucket_name: shop-landing-raw
+location: europe-west9
+# Standard: frequently accessed data.
+storage_class: STANDARD
+# For cleaning purposes, we want Terraform to be able to delete the bucket and its contents when we destroy the Terraform stack.
+force_destroy: true

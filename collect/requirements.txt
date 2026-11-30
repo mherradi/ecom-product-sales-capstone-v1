@@ -1,0 +1,30 @@
+
+# HTTP requests and connection management
+requests>=2.31.0
+
+# Google Gemini Developer API
+google-genai>=1.0.0
+
+# Google Cloud Storage
+google-cloud-storage>=2.18.0,<4.0.0
+
+# Google BigQuery
+google-cloud-bigquery>=3.25.0,<4.0.0
+
+# Environment variable management (local development)
+python-dotenv>=1.0.1,<2.0.0
+
+# Data manipulation and CSV support
+pandas>=2.2.0,<4.0.0
+
+# Google Cloud authentication
+google-auth>=2.35.0,<3.0.0
+
+# Google Cloud Functions Framework for Python
+functions-framework==3.*
+
+# YAML parsing and serialization
+PyYAML>=6.0
+
+# Environment variable management (local development)
+python-dotenv>=1.0.0

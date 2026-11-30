@@ -1,0 +1,30 @@
+# The dbt_project.yml file is the required configuration file that defines how a dbt project behaves 
+# including its name, version, paths (models, seeds, macros).
+
+name: shop_capstone
+version: "1.0.0"
+config-version: 2
+profile: shop_capstone
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Dataset names must match transformation/config/datasets.yaml (Terraform
+# creates them; generate_schema_name.sql makes dbt use them as-is).
+models:
+  shop_capstone:
+    curated:
+      +materialized: table
+      +schema: shop_curated
+    marts:
+      +materialized: table
+      +schema: shop_marts        # star schema: dim_* + fct_*
+    analyses:
+      +materialized: view
+      +schema: shop_marts        # q1..q5 as views next to the star schema

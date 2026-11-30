@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: shop_landing
+    database: "{{ env_var('CAPSTONE_PROJECT_ID') }}"
+    schema: shop_landing
+    tables:
+      - name: products
+        description: >-
+          Products scraped from the webscraper.io test e-commerce shop by
+          collect/main.py (WRITE_TRUNCATE every run). One row per product
+          page -- fields are Gemini-extracted, see collect/llm_extract.py
+          and collect/config/table.yaml for the full schema.
+        freshness:
+          warn_after: {count: 2, period: day}
+        loaded_at_field: last_seen_at

@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: dim_product
+    description: "Product descriptors and specs. One row per product."
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+
+  - name: dim_brand
+    description: "Manufacturers. One row per brand."
+    columns:
+      - name: brand_key
+        data_tests: [unique, not_null]
+
+  - name: dim_category
+    description: "Shop tree: category / subcategory. One row per pair."
+    columns:
+      - name: category_key
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    description: "First-listed dates."
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: fct_product_offers
+    description: "Fact table, one row per product offer. Star-joins to the 4 dimensions."
+    columns:
+      - name: offer_id
+        data_tests: [unique, not_null]
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_product'), field: product_key}
+      - name: brand_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_brand'), field: brand_key}
+      - name: category_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_category'), field: category_key}
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: price_usd
+        data_tests: [not_null]

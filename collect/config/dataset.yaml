@@ -1,0 +1,13 @@
+# The landing zone: raw data, as close to the source as scraping allows.
+# dbt (transformation/) reads FROM here. Prefixed "shop_" so v2 can live
+# in the same GCP project as v1 (which already owns "landing").
+dataset_id: shop_landing
+friendly_name: "Shop Data Landing Zone"
+description: >-
+  Raw product data landed from the webscraper.io test e-commerce shop,
+  one row per product page, Gemini-extracted. transformation/ cleans it
+  into shop_curated and models it into shop_marts.
+location: europe-west9
+labels:
+  env: capstone-v2
+  zone: landing

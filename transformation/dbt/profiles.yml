@@ -1,0 +1,13 @@
+# The profiles.yml file stores database connection credentials and configuration for dbt projects.
+# method: oauth = use Application Default Credentials, same as every lab.
+
+shop_capstone:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('CAPSTONE_PROJECT_ID') }}"
+      dataset: shop_curated
+      location: "{{ env_var('CAPSTONE_REGION', 'europe-west9') }}"
+      threads: 4
